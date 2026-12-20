@@ -33,8 +33,6 @@ const mcpCustomHeaderGroup = document.getElementById('mcp-custom-header-group');
 const mcpHeaderNameInput   = document.getElementById('mcp-header-name');
 const mcpHeaderValInput    = document.getElementById('mcp-header-val');
 const mcpDiscoveryStatus   = document.getElementById('mcp-discovery-status');
-const loadMcpDemoBtn       = document.getElementById('load-mcp-demo-btn');
-const loadMcpNotionBtn     = document.getElementById('load-mcp-notion-btn');
 const mcpServerCount       = document.getElementById('mcp-server-count');
 const mcpServersList       = document.getElementById('mcp-servers-list');
 
@@ -235,7 +233,7 @@ async function renderMcpServers() {
           <span class="mcp-tool-count-badge">${toolCount} tool${toolCount === 1 ? '' : 's'}</span>
         </div>
         <div class="mcp-server-actions">
-          ${server.authType === 'oauth' ? '<button class="action-btn secondary open-oauth-tab-action" type="button" title="Re-authorize Notion Workspace">Re-auth</button>' : ''}
+          ${server.authType === 'oauth' ? `<button class="action-btn secondary open-oauth-tab-action" type="button" title="Re-authorize ${esc(server.name)}">Re-auth</button>` : ''}
           <button class="action-btn secondary refresh-mcp-btn" type="button" title="Refresh & re-discover tools">Rediscover</button>
           <button class="action-btn danger delete-mcp-btn" type="button" title="Remove MCP server">Delete</button>
         </div>
@@ -640,28 +638,8 @@ mcpServerNameInput.addEventListener('keydown', (e) => {
     handleAddMCPServer();
   }
 });
-if (loadMcpDemoBtn) {
-  loadMcpDemoBtn.addEventListener('click', () => {
-    mcpServerNameInput.value = 'Demo Tools';
-    mcpServerUrlInput.value = 'browser://demo-tools';
-    mcpAuthTypeSelect.value = 'none';
-    updateMcpAuthFields();
-    handleAddMCPServer();
-  });
-}
-if (loadMcpNotionBtn) {
-  loadMcpNotionBtn.addEventListener('click', () => {
-    mcpServerNameInput.value = 'Notion';
-    mcpServerUrlInput.value = 'https://mcp.notion.com/mcp';
-    mcpAuthTypeSelect.value = 'oauth';
-    updateMcpAuthFields();
-    mcpServerUrlInput.focus();
-  });
-}
 if (startOauthBtn) {
   startOauthBtn.addEventListener('click', () => {
-    if (!mcpServerNameInput.value.trim()) mcpServerNameInput.value = 'Notion';
-    if (!mcpServerUrlInput.value.trim()) mcpServerUrlInput.value = 'https://mcp.notion.com/mcp';
     mcpAuthTypeSelect.value = 'oauth';
     updateMcpAuthFields();
     handleAddMCPServer();
