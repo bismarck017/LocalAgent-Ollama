@@ -16,6 +16,8 @@ A private, hybrid AI browser extension powered by [Ollama](https://ollama.com) a
 
 - **Chat** — ask questions about any open tab using interactive `@tabname` mention pills
 - **Agent mode** — AI can navigate, click, type, and read pages autonomously with configurable step controls
+- **Multimodal Visual Reasoning** — agent can take on-demand website screenshots when visual inspection (charts, canvas, layout) is needed, while preserving fast DOM-loop execution when not needed
+- **Model Modality Badges** — OpenRouter model metadata detection with visual `imagesmode` indicator for vision-capable models
 - **Hybrid Inference** — run 100% locally with Ollama or connect to OpenRouter for cloud models (Deepseek V4.1, GPT-6, Nemotron 3.5)
 - **Tool calling** — uses native tool calling for capable models (recommended: 70B+ or frontier models)
 - **Voice Dictation** — click to dictate prompt messages directly into the composer
