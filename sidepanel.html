@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en" data-mode="dark">
 <head>
@@ -5,22 +6,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Local-Agent Ollama</title>
   <link rel="icon" href="/lao_icon.svg"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
   <link rel="stylesheet" href="/sidepanel.css"/>
   <script src="/theme-init.js"></script>
 </head>
 <body>
 <div class="app">
 
-  <!-- Top Minimalist Actions (all on the right) -->
-  <div class="top-actions">
-    <div class="top-actions-right">
-      <!-- New chat -->
-      <button id="new-chat-btn" class="top-icon-btn" title="New chat" aria-label="New chat">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
-      </button>
-
+  <!-- Chat History Sidebar Drawer -->
+  <div id="chat-sidebar-backdrop" class="chat-sidebar-backdrop" style="display:none"></div>
+  <aside id="chat-sidebar" class="chat-sidebar" aria-label="Chat history">
+    <div class="chat-sidebar-header">
+      <span class="chat-sidebar-title">Chats</span>
+      <div class="chat-sidebar-actions">
+        <button id="sidebar-new-chat-btn" class="top-icon-btn" title="New chat" aria-label="New chat">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+        <button id="sidebar-close-btn" class="top-icon-btn" title="Close sidebar" aria-label="Close sidebar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="chat-sidebar-list" class="chat-sidebar-list"></div>
+    <div class="chat-sidebar-footer">
       <!-- Settings -->
       <button id="settings-btn" class="top-icon-btn" title="Open Settings" aria-label="Settings">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -36,10 +49,41 @@
         </svg>
       </button>
 
-      <!-- Theme toggle in top right -->
+      <!-- Open Fullscreen in New Tab -->
+      <button id="open-fullscreen-btn" class="top-icon-btn" title="Open fullscreen in new tab" aria-label="Open fullscreen in new tab">
+        <span class="material-symbols-outlined sidebar-material-icon">open_in_new</span>
+      </button>
+
+      <!-- Theme toggle -->
       <button id="theme-btn" class="top-icon-btn" title="Toggle theme" aria-label="Toggle theme">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
           <path d="M20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12 20 8.69zM12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-10v8c2.21 0 4-1.79 4-4s-1.79-4-4-4z"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Top Minimalist Actions -->
+  <div class="top-actions">
+    <div class="top-actions-left">
+      <button id="sidebar-btn" class="top-icon-btn" title="Chat history" aria-label="Toggle chat history sidebar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="9" y1="3" x2="9" y2="21"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mode-toggle" role="tablist" aria-label="Workspace mode">
+      <button id="mode-chat-btn" class="mode-toggle-btn active" type="button" role="tab" aria-selected="true">Chat</button>
+      <button id="mode-errands-btn" class="mode-toggle-btn" type="button" role="tab" aria-selected="false">Errands</button>
+    </div>
+
+    <div class="top-actions-right">
+      <!-- New chat -->
+      <button id="new-chat-btn" class="top-icon-btn" title="New chat" aria-label="New chat">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14"/>
         </svg>
       </button>
     </div>
@@ -56,6 +100,51 @@
         <button class="suggestion" data-q="Explain @">Explain this page</button>
       </div>
     </div>
+  </main>
+
+  <!-- Errands (AgentOS) container -->
+  <main id="errands-view" class="errands-view" style="display:none">
+    <!-- Agent Directory -->
+    <section id="errands-directory" class="errands-directory">
+      <div class="errands-dir-header">
+        <div>
+          <h2 class="errands-title">Agent Directory</h2>
+          <p class="errands-subtitle">Persistent autonomous agents. Type instructions below to create one.</p>
+        </div>
+        <div id="errands-stats" class="errands-stats"></div>
+      </div>
+      <div class="errands-search-row">
+        <input id="errands-search" class="errands-search-input" type="text" placeholder="Filter agents by name, status, or model…"/>
+      </div>
+      <div id="errands-agent-list" class="errands-agent-list"></div>
+    </section>
+
+    <!-- Single Agent Workspace -->
+    <section id="errands-workspace" class="errands-workspace" style="display:none">
+      <div class="ws-header">
+        <button id="ws-back-btn" class="ws-back-btn" type="button" title="Back to directory">← Directory</button>
+        <div class="ws-title-group">
+          <span id="ws-agent-name" class="ws-agent-name">Agent</span>
+          <span id="ws-agent-status" class="agent-status-badge">idle</span>
+        </div>
+        <div class="ws-actions">
+          <button id="ws-run-btn" class="ws-action-btn primary" type="button">Run</button>
+          <button id="ws-pause-btn" class="ws-action-btn" type="button">Pause</button>
+        </div>
+      </div>
+
+      <div class="ws-tabs" role="tablist">
+        <button class="ws-tab active" data-tab="chat" type="button">Chat</button>
+        <button class="ws-tab" data-tab="tasks" type="button">Tasks</button>
+        <button class="ws-tab" data-tab="activity" type="button">Activity</button>
+        <button class="ws-tab" data-tab="memory" type="button">Memory</button>
+      </div>
+
+      <div id="ws-panel-chat" class="ws-panel active"></div>
+      <div id="ws-panel-tasks" class="ws-panel" style="display:none"></div>
+      <div id="ws-panel-activity" class="ws-panel" style="display:none"></div>
+      <div id="ws-panel-memory" class="ws-panel" style="display:none"></div>
+    </section>
   </main>
 
   <!-- Input Area with Shelf -->
@@ -105,33 +194,151 @@
       </div>
     </div>
 
-    <!-- The Text Box Container with rich editable pill support -->
-    <div class="input-box-container">
-      <div id="input" class="chat-input" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Ask anything…" spellcheck="true"></div>
+    <!-- Unified Composer Group: Connected Agent Config Shelf (expands upward) + Input Box -->
+    <div id="composer-group" class="composer-group">
+      <div id="errands-config-shelf" class="errands-config-shelf" style="display:none">
+        <div id="errands-shelf-body" class="errands-shelf-body" style="display:none">
+          <div class="shelf-section-label">Schedule &amp; Timing</div>
+          <div class="shelf-grid">
+            <div class="shelf-field">
+              <label for="errand-schedule-type">Scheduler</label>
+              <select id="errand-schedule-type">
+                <option value="manual">Manual only</option>
+                <option value="once">One-time</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="interval">Repeater</option>
+              </select>
+            </div>
 
-      <!-- Bottom controls row -->
-      <div class="input-bottom-bar">
-        <!-- Agent Mode Switch Button -->
-        <button id="agent-btn" class="agent-switch-btn" title="Switch between Chat and Agent mode" type="button">
-          <span id="agent-btn-text" class="agent-btn-text">Chat</span>
+            <div class="shelf-field" id="errand-time-field" style="display:none">
+              <label for="errand-schedule-time">Time</label>
+              <input id="errand-schedule-time" type="time" value="08:00"/>
+            </div>
+
+            <div class="shelf-field" id="errand-datetime-field" style="display:none">
+              <label for="errand-schedule-datetime">Run At</label>
+              <input id="errand-schedule-datetime" type="datetime-local"/>
+            </div>
+
+            <div class="shelf-field" id="errand-monthday-field" style="display:none">
+              <label for="errand-monthday">Day of Month</label>
+              <input id="errand-monthday" type="number" min="1" max="31" value="1"/>
+            </div>
+
+            <div class="shelf-field" id="errand-repeater-field" style="display:none">
+              <label for="errand-repeater-mins">Interval</label>
+              <select id="errand-repeater-mins">
+                <option value="5">Every 5 min</option>
+                <option value="15">Every 15 min</option>
+                <option value="30" selected>Every 30 min</option>
+                <option value="60">Every 1 hour</option>
+                <option value="360">Every 6 hours</option>
+                <option value="1440">Every 24 hours</option>
+                <option value="custom">Custom (min)…</option>
+              </select>
+            </div>
+
+            <div class="shelf-field" id="errand-repeater-custom-field" style="display:none">
+              <label for="errand-repeater-custom">Minutes</label>
+              <input id="errand-repeater-custom" type="number" min="1" max="10080" value="45"/>
+            </div>
+          </div>
+
+          <div class="shelf-field" id="errand-weekdays-field" style="display:none">
+            <label>Days of Week</label>
+            <div class="weekday-pills" id="errand-weekdays">
+              <button type="button" class="weekday-pill" data-day="0">Su</button>
+              <button type="button" class="weekday-pill active" data-day="1">Mo</button>
+              <button type="button" class="weekday-pill" data-day="2">Tu</button>
+              <button type="button" class="weekday-pill" data-day="3">We</button>
+              <button type="button" class="weekday-pill" data-day="4">Th</button>
+              <button type="button" class="weekday-pill" data-day="5">Fr</button>
+              <button type="button" class="weekday-pill" data-day="6">Sa</button>
+            </div>
+          </div>
+
+          <div class="shelf-divider"></div>
+          <div class="shelf-section-label">Agent Behavior</div>
+          <div class="shelf-grid">
+            <div class="shelf-field">
+              <label for="errand-agent-name">Name (optional)</label>
+              <input id="errand-agent-name" type="text" placeholder="Auto from prompt"/>
+            </div>
+
+            <div class="shelf-field">
+              <label for="errand-autonomy">Autonomy</label>
+              <select id="errand-autonomy">
+                <option value="1">L1 · Assistant</option>
+                <option value="2">L2 · Supervised</option>
+                <option value="3" selected>L3 · Autonomous</option>
+                <option value="4">L4 · Advanced</option>
+              </select>
+            </div>
+
+            <div class="shelf-field">
+              <label for="errand-max-steps">Max Steps</label>
+              <input id="errand-max-steps" type="number" min="1" max="100" value="15"/>
+            </div>
+
+            <div class="shelf-field">
+              <label for="errand-temperature">Temperature</label>
+              <input id="errand-temperature" type="number" min="0" max="1" step="0.1" value="0.4"/>
+            </div>
+          </div>
+
+          <div class="shelf-divider"></div>
+          <div class="shelf-mcp-section">
+            <div class="shelf-mcp-header">
+              <span>MCP Connectors</span>
+              <div class="shelf-toggles-row">
+                <label class="shelf-memory-toggle">
+                  <input id="errand-memory-enabled" type="checkbox" checked/>
+                  <span>Memory</span>
+                </label>
+                <label class="shelf-memory-toggle">
+                  <input id="errand-browser-access" type="checkbox" checked/>
+                  <span>Browser</span>
+                </label>
+              </div>
+            </div>
+            <div id="errands-mcp-list" class="errands-mcp-list">
+              <span class="shelf-muted">No MCP servers configured.</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="errands-shelf-toggle" class="errands-shelf-toggle" type="button" aria-expanded="false">
+          <span class="errands-shelf-title">Agent Config</span>
+          <span id="errands-shelf-summary" class="errands-shelf-summary">Manual · 0 MCP · L3</span>
+          <svg class="errands-shelf-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
         </button>
+      </div>
 
-        <!-- Right actions: Audio Dictate & Send -->
-        <div class="input-right-actions">
-          <!-- Voice Dictate Button -->
-          <button id="dictate-btn" class="dictate-btn" title="Dictate message" type="button" aria-label="Dictate message">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/>
-            </svg>
+      <!-- The Text Box Container with rich editable pill support -->
+      <div class="input-box-container">
+        <div id="input" class="chat-input" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Ask anything…" spellcheck="true"></div>
+
+        <!-- Bottom controls row -->
+        <div class="input-bottom-bar">
+          <!-- Agent Mode Switch Button -->
+          <button id="agent-btn" class="agent-switch-btn" title="Switch between Chat and Agent mode" type="button">
+            <span id="agent-btn-text" class="agent-btn-text">Chat</span>
           </button>
 
-          <!-- Send Button -->
-          <button id="send-btn" class="send-btn" disabled title="Send message" type="button" aria-label="Send message">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="19" x2="12" y2="5"></line>
-              <polyline points="5 12 12 5 19 12"></polyline>
-            </svg>
-          </button>
+          <!-- Right actions: Send -->
+          <div class="input-right-actions">
+            <!-- Send Button -->
+            <button id="send-btn" class="send-btn" disabled title="Send message" type="button" aria-label="Send message">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
