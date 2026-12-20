@@ -27,7 +27,7 @@
       "run_at": "document_idle"
    } ],
    "content_security_policy": {
-      "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* http: https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https:;"
+      "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* http: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https: https://fonts.gstatic.com;"
    },
    "declarative_net_request": {
       "rule_resources": [
@@ -55,6 +55,6 @@
    "side_panel": {
       "default_path": "sidepanel.html"
    },
-   "permissions": [ "sidePanel", "storage", "scripting", "tabs", "identity", "declarativeNetRequest" ],
+   "permissions": [ "sidePanel", "storage", "scripting", "tabs", "tabGroups", "activeTab", "identity", "declarativeNetRequest", "alarms" ],
    "version": "1.0.0"
 }
